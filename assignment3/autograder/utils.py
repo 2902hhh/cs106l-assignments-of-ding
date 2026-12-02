@@ -396,15 +396,16 @@ def get_declarations(*files: os.PathLike):
 
     compiler_path = None
     if os.name == "nt":
-        result = result = subprocess.run(
+        result = subprocess.run(
             ["where", "g++"], capture_output=True, text=True
         )
         if result.returncode != 0:
             raise RuntimeError(
                 "Couldn't find the path to g++. Did you follow the setup instructions?\n\nhttps://github.com/cs106l/cs106l-assignments"
             )
-        compiler_path = result.stdout.strip()
-        compiler_path = f'"(" "{compiler_path}" -std=c++11 ")"'
+        # `where` can output multiple entries; CastXML expects one compiler command.
+        compiler_path = result.stdout.splitlines()[0].strip()
+        compiler_path = f'"{compiler_path}"'
 
     # Configure the C++ parser
     xml_generator_config = parser.xml_generator_configuration_t(

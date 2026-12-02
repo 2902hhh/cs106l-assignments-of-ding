@@ -16,7 +16,11 @@ definitions: Set[Tuple[str, str]] = None
 
 
 def norm_path(path: os.PathLike) -> os.PathLike:
-    return os.path.normpath(os.path.relpath(path, os.getcwd()))
+    # On Windows, relpath raises ValueError when paths are on different drives.
+    try:
+        return os.path.normpath(os.path.relpath(path, os.getcwd()))
+    except ValueError:
+        return os.path.normpath(os.path.abspath(path))
 
 
 def get_definitions(source_file: os.PathLike) -> Set[Tuple[str, str]]:
